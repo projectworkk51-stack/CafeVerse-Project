@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-espresso: #2b1a12;
+  --color-roast: #6f4328;
+  --color-cream: #f6efe3;
+  --color-beige: #e6d6bd;
+  --color-leaf: #47563d;
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-leaf);
+  outline-offset: 3px;
+}
