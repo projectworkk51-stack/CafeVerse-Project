@@ -19,7 +19,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   });
   if (error) return { message: error.message };
   if (!data.session) return { message: "Check your email to confirm your account." };
-  redirect("/profile");
+  redirect("/map");
 }
 
 export async function login(_: FormState, form: FormData): Promise<FormState> {
@@ -28,7 +28,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     email: text(form, "email"), password: String(form.get("password") ?? ""),
   });
   if (error) return { message: error.message };
-  redirect("/profile");
+  redirect("/map");
 }
 
 export async function logout() {

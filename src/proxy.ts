@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
 
   // Verifies the session and refreshes it when it has expired
   const { data } = await supabase.auth.getClaims();
-  const isProtected = /^\/(profile|owner|admin|reservations)(\/|$)/.test(request.nextUrl.pathname);
+  const isProtected = /^\/(profile|owner|admin|reservations|map|cafes)(\/|$)/.test(request.nextUrl.pathname);
   if (isProtected && !data?.claims) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
