@@ -1,6 +1,7 @@
 "use client";
 import "pannellum/build/pannellum.css";
 import Link from "next/link";
+import { useCart } from "@/lib/cart";
 import { useEffect, useRef, useState } from "react";
 
 export type Scene = { id: string; name: string; path: string; is_sample: boolean; is_entrance: boolean; start_yaw: number };
@@ -15,6 +16,7 @@ type Panel = { type: "menu" } | { type: "table"; table: Table } | { type: "info"
 type Props = { slug: string; scenes: Scene[]; hotspots: Hotspot[]; tables: Table[]; menu: Category[] };
 
 export default function TourViewer({ slug, scenes, hotspots, tables, menu }: Props) {
+  const cart = useCart(slug);
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
   const first = (scenes.find((s) => s.is_entrance) ?? scenes[0]).id;
@@ -67,6 +69,7 @@ export default function TourViewer({ slug, scenes, hotspots, tables, menu }: Pro
               <p>Seats {panel.table.seats}</p>
               <Link href={`/cafes/${slug}/book?table=${panel.table.id}`} className="mt-4 inline-block underline">Book this table</Link>
             </>)}
+            {panel.type === "menu" && <Link href={`/cafes/${slug}/order`} className="underline">View cart</Link>}
             {panel.type === "menu" && menu.map((c) => (
               <section key={c.id} className="mt-6">
                 <h2 className="font-display text-2xl">{c.name}</h2>
@@ -74,6 +77,7 @@ export default function TourViewer({ slug, scenes, hotspots, tables, menu }: Pro
                   <div key={i.id} className="mt-2 border-b border-beige pb-2">
                     <p>{i.name}, ₹{i.price}{!i.available && " (unavailable)"}</p>
                     <p className="text-sm text-roast">{i.description}. Ingredients: {i.ingredients}</p>
+                    {i.available && <button onClick={() => cart.change(i.id, 1)} className="underline">Add to cart ({cart.items[i.id] ?? 0})</button>}
                   </div>
                 ))}
               </section>
