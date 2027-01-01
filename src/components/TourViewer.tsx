@@ -65,7 +65,7 @@ export default function TourViewer({ slug, scenes, hotspots, tables, menu }: Pro
             {panel.type === "table" && (<>
               <h2 className="font-display text-3xl">Table {panel.table.code}</h2>
               <p>Seats {panel.table.seats}</p>
-              <p className="mt-4">Booking opens in Phase 6.</p>
+              <Link href={`/cafes/${slug}/book?table=${panel.table.id}`} className="mt-4 inline-block underline">Book this table</Link>
             </>)}
             {panel.type === "menu" && menu.map((c) => (
               <section key={c.id} className="mt-6">

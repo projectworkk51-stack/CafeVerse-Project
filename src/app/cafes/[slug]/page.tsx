@@ -21,6 +21,7 @@ async function Landing({ params }: { params: Promise<{ slug: string }> }) {
         className="mt-8 block rounded-full bg-espresso py-4 text-center text-lg tracking-widest text-cream">
         ENTER CAFE
       </Link>
+      <Link href={`/cafes/${cafe.slug}/book`} className="mt-4 block text-center underline">Book a table</Link>
     </>
   );
 }
