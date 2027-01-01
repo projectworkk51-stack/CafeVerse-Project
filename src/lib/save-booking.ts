@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { dbFail, fail, zonedToUtc } from "@/lib/booking";
+import { sendConfirmation } from "@/lib/email";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveBooking(request: Request, changeId?: string) {
@@ -20,5 +21,7 @@ export async function saveBooking(request: Request, changeId?: string) {
   const { error } = changeId
     ? await db.rpc("reschedule_reservation", { p_id: changeId, ...args })
     : await db.rpc("book_table", args);
-  return error ? dbFail(error) : NextResponse.json({ ok: true }, { status: changeId ? 200 : 201 });
+  if (error) return dbFail(error);
+  if (user.email) await sendConfirmation(user.email, `${body.date} at ${body.time}`);
+  return NextResponse.json({ ok: true }, { status: changeId ? 200 : 201 });
 }

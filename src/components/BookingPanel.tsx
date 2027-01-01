@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 type Table = { table_id: string; code: string; seats: number; x: number; y: number; status: string };
 type Props = { slug: string; defaultDate: string; initialTable?: string; changeId?: string };
@@ -18,6 +19,7 @@ export default function BookingPanel({ slug, defaultDate, initialTable, changeId
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [cafeId, setCafeId] = useState("");
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -25,6 +27,7 @@ export default function BookingPanel({ slug, defaultDate, initialTable, changeId
       const data = await res.json();
       setTables(res.ok ? data.tables : []);
       if (!res.ok) setMessage(data.error);
+      else setCafeId(data.cafeId);
     } catch {
       if (!signal?.aborted) setMessage("Could not check availability.");
     }
@@ -35,6 +38,16 @@ export default function BookingPanel({ slug, defaultDate, initialTable, changeId
     load(control.signal);
     return () => control.abort();
   }, [load]);
+
+  // Reload the plan when anyone books, changes or cancels at this cafe
+  useEffect(() => {
+    if (!cafeId) return;
+    const db = createClient();
+    const channel = db.channel(`availability:${cafeId}`)
+      .on("broadcast", { event: "changed" }, () => { load(); })
+      .subscribe();
+    return () => { db.removeChannel(channel); };
+  }, [cafeId, load]);
 
   const table = tables.find((t) => t.table_id === picked);
   const canBook = table?.status === "available" && guests >= 1 && guests <= table.seats;
